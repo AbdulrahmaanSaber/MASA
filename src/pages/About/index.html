@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MASA — Help &amp; about</title>
+    <link rel="icon" href="assets/favicon.png" />
+    <style>
+      :root {
+        font: 16px/1.65 system-ui, sans-serif;
+        color: #20233c;
+        background: #f5f6fb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 800px;
+        margin: 32px auto;
+        padding: 28px;
+      }
+      header img {
+        width: 147px;
+        height: 31px;
+      }
+      h1 {
+        font-size: 36px;
+        line-height: 1.2;
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 0 0 12px;
+      }
+      p {
+        color: #62667b;
+      }
+      section {
+        margin-top: 20px;
+        border: 1px solid #e2e5ef;
+        border-radius: 18px;
+        background: white;
+        padding: 26px;
+      }
+      a {
+        color: #6754d5;
+        text-underline-offset: 3px;
+      }
+      li + li {
+        margin-top: 9px;
+      }
+      nav {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      kbd {
+        background: #f1effa;
+        border-radius: 4px;
+        padding: 2px 5px;
+        font-size: 13px;
+      }
+      small {
+        color: #62667b;
+      }
+      footer {
+        margin-top: 24px;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="assets/masa-wordmark.svg" alt="MASA" />
+        <h1>Clear voice. Simple recording.</h1>
+        <p>
+          Record a window or your screen, check your microphone, and save your
+          video on this device.
+        </p>
+      </header>
+      <nav aria-label="Help topics">
+        <a href="#recording">Recording</a><a href="#microphone">Microphone</a
+        ><a href="#troubleshooting">Troubleshooting</a
+        ><a href="#credits">Source &amp; credits</a>
+      </nav>
+      <section id="recording">
+        <h2>Record with MASA</h2>
+        <ol>
+          <li>
+            Open MASA from Chrome's extensions menu and choose your screen,
+            window, or tab.
+          </li>
+          <li>
+            Choose the microphone and camera you need, then start recording and
+            confirm Chrome's sharing prompt.
+          </li>
+          <li>
+            Stop when finished and use the local player to save your recording.
+          </li>
+        </ol>
+        <p>
+          On supported web pages, enable
+          <strong>Show more options → Zoom to cursor</strong>. Hold
+          <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> to zoom around the
+          pointer, and release to zoom out.
+        </p>
+      </section>
+      <section id="microphone">
+        <h2>Check your microphone</h2>
+        <p>
+          Open <strong>⋮ → Check microphone…</strong> and start the check. Speak
+          normally and watch the recording-level meter. The check does not play
+          or save audio, and stops when closed or when recording starts.
+        </p>
+        <ul>
+          <li>
+            <strong>Noise filter:</strong> RNNoise adds stronger local noise
+            reduction; Browser uses the standard browser filter. Noise removal
+            is not guaranteed for every sound.
+          </li>
+          <li>
+            <strong>Automatic microphone volume:</strong> balances quiet and
+            loud speech. Peak protection remains active when automatic volume is
+            off.
+          </li>
+          <li>
+            <strong>Microphone volume:</strong> choose 100%, 150%, or 200%
+            before the next recording.
+          </li>
+        </ul>
+      </section>
+      <section id="permissions">
+        <h2>Permissions</h2>
+        <p>
+          MASA needs permission to capture the screen or microphone you select.
+          If a site blocks capture, start from another ordinary browser tab.
+          Refresh your page after reloading the extension.
+        </p>
+      </section>
+      <section id="editing">
+        <h2>Edit and save</h2>
+        <p>
+          The local editor supports trimming, cropping, and available audio
+          edits. MP4 conversion can take time, particularly for longer
+          recordings. Keep the player open until the file has finished saving.
+        </p>
+      </section>
+      <section id="sharing">
+        <h2>Share a recording</h2>
+        <p>
+          Download your video and share the file through the app or service you
+          prefer. This MASA build does not include a hosted account, cloud
+          storage, or hosted sharing links.
+        </p>
+      </section>
+      <section id="features">
+        <h2>Included in this local build</h2>
+        <p>
+          Screen and microphone recording, annotations on supported pages, local
+          noise reduction, automatic microphone volume, microphone checks, and
+          local editing and export. No subscription is required for these local
+          features.
+        </p>
+      </section>
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li>
+            If recording appears stuck, check for a hidden Chrome screen-sharing
+            prompt.
+          </li>
+          <li>
+            If the microphone is silent, check the selected input, permissions,
+            and mute control; use the microphone check.
+          </li>
+          <li>
+            If playback or editing is slow, try a shorter recording or lower
+            resolution/frame rate, and check free disk space.
+          </li>
+          <li>
+            Use <strong>⋮ → Troubleshooting</strong> to download a local
+            diagnostic report. It is not automatically sent to a support
+            service.
+          </li>
+        </ul>
+      </section>
+      <section id="credits">
+        <h2>Source, licenses &amp; credits</h2>
+        <p>
+          MASA is a modified local build based on
+          <a
+            href="https://github.com/alyssaxuu/screenity"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Screenity</a
+          >, originally developed by Alyssa X and contributors. It is
+          distributed under <a href="LICENSE">GNU GPLv3</a>. MASA is an
+          independent customization and is not the official Screenity service.
+        </p>
+        <p>
+          Local changes include microphone filtering, automatic volume, level
+          checks, and the MASA identity. See
+          <a href="LOCAL_BUILD.md">build details and source provenance</a>.
+        </p>
+        <p>
+          RNNoise processing uses Xiph RNNoise, shiguredo/rnnoise-wasm and
+          sapphi-red/web-noise-suppressor. See
+          <a href="rnnoise/LICENSES.txt">audio dependency licenses</a> and
+          <a href="THIRD_PARTY_NOTICES.md">other third-party notices</a>.
+        </p>
+      </section>
+      <footer>MASA · Local screen recorder</footer>
+    </main>
+  </body>
+</html>

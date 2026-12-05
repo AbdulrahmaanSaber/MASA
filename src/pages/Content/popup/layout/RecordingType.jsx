@@ -1,0 +1,354 @@
+import React, { useEffect, useContext, useState, useRef } from "react";
+
+import Dropdown from "../components/Dropdown";
+import Switch from "../components/Switch";
+import RegionDimensions from "../components/RegionDimensions";
+import Settings from "./Settings";
+import { contentStateContext } from "../../context/ContentState";
+import { CameraOffBlue, MicOffBlue } from "../../images/popup/images";
+import TooltipWrap from "../components/TooltipWrap";
+
+import BackgroundEffects from "../components/BackgroundEffects";
+import ApiIssueWarning from "../components/ApiIssueWarning";
+import TeleprompterRow from "../../teleprompter/TeleprompterRow";
+import { beginRecording } from "../../utils/beginRecording";
+
+import { AlertIcon, TimeIcon } from "../../toolbar/components/SVG";
+import { HELP_LINKS } from "../../../utils/helpLinks";
+
+const CLOUD_FEATURES_ENABLED =
+  process.env.SCREENITY_ENABLE_CLOUD_FEATURES === "true";
+
+const RecordingType = (props) => {
+  const [contentState, setContentState] = useContext(contentStateContext);
+  const [cropActive, setCropActive] = useState(false);
+  const [time, setTime] = useState(0);
+  const [URL] = useState(
+    HELP_LINKS.technicalRequirements
+  );
+  const [URL2] = useState(
+    HELP_LINKS.permissionsGrant
+  );
+
+  const buttonRef = useRef(null);
+  const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+
+  // When the page's Permissions-Policy blocks camera/mic, the "click the
+  // address-bar icon" advice is wrong (the site blocks it, not the browser,
+  // and the user can't grant it), so show a toast instead of the modal.
+  const openPermissionsModal = () => {
+    if (contentState.sitePermissionsBlocked) {
+      contentState.openWarning?.(
+        chrome.i18n.getMessage("cameraMicBlockedTitle"),
+        chrome.i18n.getMessage("cameraMicBlockedDescription"),
+        "VideoOffIcon",
+        10000
+      );
+      return;
+    }
+    if (typeof contentState.openModal !== "function") return;
+    contentState.openModal(
+      chrome.i18n.getMessage("permissionsModalTitle"),
+      chrome.i18n.getMessage("permissionsModalDescription"),
+      chrome.i18n.getMessage("permissionsModalReview"),
+      chrome.i18n.getMessage("permissionsModalDismiss"),
+      () => {
+        chrome.runtime.sendMessage({
+          type: "extension-media-permissions",
+        });
+      },
+      () => {},
+      chrome.runtime.getURL("assets/helper/permissions.webp"),
+      chrome.i18n.getMessage("learnMoreDot"),
+      URL2,
+      true,
+      false
+    );
+  };
+
+  useEffect(() => {
+    // Convert seconds to mm:ss
+    let minutes = Math.floor(contentState.alarmTime / 60);
+    let seconds = contentState.alarmTime - minutes * 60;
+    if (seconds < 10) {
+      seconds = "0" + seconds;
+    }
+    setTime(minutes + ":" + seconds);
+  }, []);
+
+  useEffect(() => {
+    // Convert seconds to mm:ss
+    let minutes = Math.floor(contentState.alarmTime / 60);
+    let seconds = contentState.alarmTime - minutes * 60;
+    if (seconds < 10) {
+      seconds = "0" + seconds;
+    }
+    setTime(minutes + ":" + seconds);
+  }, [contentState.alarmTime]);
+
+  const startStreaming = () => beginRecording(contentState);
+
+  useEffect(() => {
+    // Check if CropTarget is null
+    if (typeof CropTarget === "undefined") {
+      setCropActive(false);
+      setContentState((prevContentState) => ({
+        ...prevContentState,
+        customRegion: false,
+      }));
+    } else {
+      setCropActive(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (contentState.recording) {
+      setContentState((prevContentState) => ({
+        ...prevContentState,
+        pendingRecording: false,
+      }));
+    }
+  }, [contentState.recording]);
+
+  return (
+    <div>
+      {contentState.updateChrome && (
+        <div className="popup-warning">
+          <div className="popup-warning-left">
+            <AlertIcon />
+          </div>
+          <div className="popup-warning-middle">
+            <div className="popup-warning-title">
+              {chrome.i18n.getMessage("customAreaRecordingDisabledTitle")}
+            </div>
+            <div className="popup-warning-description">
+              {chrome.i18n.getMessage("customAreaRecordingDisabledDescription")}
+            </div>
+          </div>
+          <div className="popup-warning-right">
+            <a href={URL} target="_blank">
+              {chrome.i18n.getMessage("customAreaRecordingDisabledAction")}
+            </a>
+          </div>
+        </div>
+      )}
+      <ApiIssueWarning />
+      {!cropActive &&
+        contentState.recordingType === "region" &&
+        !contentState.offline && (
+          <div className="popup-warning">
+            <div className="popup-warning-left">
+              <AlertIcon />
+            </div>
+            <div className="popup-warning-middle">
+              <div className="popup-warning-title">
+                {chrome.i18n.getMessage("customAreaRecordingDisabledTitle")}
+              </div>
+              <div className="popup-warning-description">
+                {chrome.i18n.getMessage(
+                  "customAreaRecordingDisabledDescription"
+                )}
+              </div>
+            </div>
+            <div className="popup-warning-right">
+              <a
+                href="https://support.google.com/chrome/answer/95414?hl=en-GB&co=GENIE.Platform%3DDesktop"
+                target="_blank"
+              >
+                {chrome.i18n.getMessage("customAreaRecordingDisabledAction")}
+              </a>
+            </div>
+          </div>
+        )}
+      {!contentState.cameraPermission && (
+        <button className="permission-button" onClick={openPermissionsModal}>
+          <img src={CameraOffBlue} />
+          <span>{chrome.i18n.getMessage("allowCameraAccessButton")}</span>
+        </button>
+      )}
+      {contentState.cameraPermission && (
+        <Dropdown type="camera" shadowRef={props.shadowRef} />
+      )}
+      {contentState.cameraPermission &&
+        contentState.defaultVideoInput != "none" &&
+        contentState.cameraActive && (
+          <div>
+            <Switch
+              label={chrome.i18n.getMessage("flipCameraLabel")}
+              name="flip-camera"
+              value="cameraFlipped"
+            />
+            {(!contentState.isLoggedIn || contentState.instantMode) && (
+              <div style={{ pointerEvents: "auto" }}>
+                <Switch
+                  label={chrome.i18n.getMessage("backgroundEffectsLabel")}
+                  name="background-effects-active"
+                  value="backgroundEffectsActive"
+                />
+              </div>
+            )}
+
+            {contentState.backgroundEffectsActive &&
+              (!contentState.isLoggedIn || contentState.instantMode) && (
+                <BackgroundEffects />
+              )}
+          </div>
+        )}
+
+      {!contentState.microphonePermission && (
+        <button className="permission-button" onClick={openPermissionsModal}>
+          <img src={MicOffBlue} />
+          <span>{chrome.i18n.getMessage("allowMicrophoneAccessButton")}</span>
+        </button>
+      )}
+      {contentState.microphonePermission && (
+        <Dropdown type="mic" shadowRef={props.shadowRef} />
+      )}
+      {((!contentState.isLoggedIn &&
+        contentState.microphonePermission &&
+        contentState.defaultAudioInput != "none" &&
+        contentState.micActive) ||
+        (contentState.microphonePermission && contentState.pushToTalk)) && (
+        <div>
+          <iframe
+            className="screenity-iframe"
+            style={{
+              width: "100%",
+              height: "30px",
+              zIndex: 999999,
+              position: "relative",
+            }}
+            allow="camera; microphone"
+            src={chrome.runtime.getURL("waveform.html")}
+          ></iframe>
+          <Switch
+            label={
+              isMac
+                ? chrome.i18n.getMessage("pushToTalkLabel") + " (⌥⇧U)"
+                : chrome.i18n.getMessage("pushToTalkLabel") + " (Alt+Shift+U)"
+            }
+            name="pushToTalk"
+            value="pushToTalk"
+          />
+        </div>
+      )}
+      <div className="popup-content-divider"></div>
+      <TeleprompterRow />
+      {contentState.recordingType === "region" && cropActive && (
+        <div>
+          <div className="popup-content-divider"></div>
+          <Switch
+            label={chrome.i18n.getMessage("customAreaLabel")}
+            name="customRegion"
+            value="customRegion"
+          />
+          {contentState.customRegion && <RegionDimensions />}
+        </div>
+      )}
+      {contentState.isLoggedIn &&
+        // Instant mode needs the cloud recorder, which only subscribers get.
+        contentState.isSubscribed &&
+        !contentState.recordingToScene &&
+        // Instant mode bakes the whole recording into one non-editable
+        // video, incompatible with multi-scene composition. Hide the
+        // toggle while multi is on.
+        !contentState.multiMode &&
+        CLOUD_FEATURES_ENABLED && (
+          <>
+            <div className="popup-content-divider"></div>
+            <TooltipWrap
+              id="pro-onboarding-instant-mode-field"
+              content={
+                chrome.i18n.getMessage("instantRecordingModeTooltip") ||
+                "Instant download, but camera and layout won’t be editable later."
+              }
+              side="bottom"
+              sideOffset={2}
+            >
+              <div style={{ pointerEvents: "auto" }}>
+                <Switch
+                  label={
+                    chrome.i18n.getMessage("instantRecordingModeLabel") ||
+                    "Instant recording mode"
+                  }
+                  name="instantMode"
+                  value="instantMode"
+                  anchorId="pro-onboarding-instant-mode-toggle"
+                  rowAnchorId="pro-onboarding-instant-mode-toggle-row"
+                  onChange={async (checked) => {
+                    if (checked) {
+                      contentState.openModal(
+                        chrome.i18n.getMessage("instantRecordingModeTitle") ||
+                          "Instant recording mode",
+                        chrome.i18n.getMessage(
+                          "instantRecordingModeDescription"
+                        ) ||
+                          "This records everything into one video for instant download and sharing. You won’t be able to change the camera layout afterward, but other edits are still possible.",
+                        chrome.i18n.getMessage("instantRecordingModeAction") ||
+                          "Got it",
+                        chrome.i18n.getMessage("permissionsModalDismiss") ||
+                          "Dismiss",
+                        () => {},
+                        () => {},
+                        null,
+                        "",
+                        "",
+                        true,
+                        false
+                      );
+                    } else {
+                      // Turn off background effects in chrome.storage
+                      chrome.storage.local.set({
+                        backgroundEffectsActive: false,
+                      });
+
+                      // Update in memory
+                      setContentState((prev) => ({
+                        ...prev,
+                        backgroundEffectsActive: false,
+                      }));
+                    }
+                  }}
+                />
+              </div>
+            </TooltipWrap>
+          </>
+        )}
+      <button
+        role="button"
+        className="main-button recording-button"
+        ref={buttonRef}
+        tabIndex="0"
+        onClick={startStreaming}
+        disabled={
+          contentState.pendingRecording ||
+          ((!contentState.cameraPermission || !contentState.cameraActive) &&
+            contentState.recordingType === "camera")
+        }
+      >
+        {contentState.alarm && contentState.alarmTime > 0 && (
+          <div className="alarm-time-button">
+            <TimeIcon />
+            {time}
+          </div>
+        )}
+        <span className="main-button-label">
+          {contentState.pendingRecording
+            ? chrome.i18n.getMessage("recordButtonInProgressLabel")
+            : (!contentState.cameraPermission || !contentState.cameraActive) &&
+              contentState.recordingType === "camera"
+            ? chrome.i18n.getMessage("recordButtonNoCameraLabel")
+            : contentState.multiMode && contentState.multiSceneCount > 0
+            ? chrome.i18n.getMessage("recordButtonMultiLabel")
+            : chrome.i18n.getMessage("recordButtonLabel")}
+        </span>
+        <span className="main-button-shortcut">
+          {contentState.recordingShortcut}
+        </span>
+      </button>
+      <Settings />
+    </div>
+  );
+};
+
+export default RecordingType;
